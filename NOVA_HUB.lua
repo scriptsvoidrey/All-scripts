@@ -18381,6 +18381,7 @@ Tabs.Inicio:Section({ Title = "Personalización", Icon = "lucide:palette" })
 UIElements.TogRainbow = Tabs.Inicio:Toggle({
     Title = "Título Arcoíris",
     Desc = "El nombre NOVA HUB cambia de color constantemente.",
+    Icon = "lucide:rainbow",
     Value = true,
     Callback = function(v) rainbowEnabled = v end
 })
@@ -18397,7 +18398,12 @@ Tabs.Inicio:Paragraph({
     ImageSize = 48
 })
 
-Tabs.Inicio:Paragraph({ Title = "Sistema", Desc = "Ejecutor actual: " .. execName })
+Tabs.Inicio:Paragraph({
+    Title = "Sistema",
+    Desc = "Ejecutor actual: " .. execName,
+    Image = "lucide:cpu",
+    ImageSize = 32
+})
 
 Tabs.Inicio:Paragraph({
     Title = "Comunidad",
@@ -18414,7 +18420,7 @@ pcall(function() gameNameStr = MarketplaceService:GetProductInfo(game.PlaceId).N
 Tabs.Inicio:Paragraph({
     Title = "Juego Actual",
     Desc = gameNameStr .. "\nPlace ID: " .. game.PlaceId,
-    Image = "rbxthumb://type:GameIcon&id=game.GameId&w=150&h=150",
+    Image = "rbxthumb://type=GameIcon&id=" .. game.GameId .. "&w=150&h=150",
     ImageSize = 48
 })
 
