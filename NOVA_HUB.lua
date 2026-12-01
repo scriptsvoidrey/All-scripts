@@ -18507,7 +18507,7 @@ Tabs.Inicio:Section({ Title = "Tramposo", Icon = "lucide:ghost" })
 
 UIElements.TogInvisible = Tabs.Inicio:Toggle({
     Title = "Modo Invisible",
-    Desc = "Al activarlo te vuelves invisible al instante y te ves transparente.",
+    Desc = "Te pones transparente al instante en TU pantalla (los demás te siguen viendo: eso lo controla el servidor del juego).",
     Icon = "lucide:eye-off",
     Value = false,
     Callback = function(v) setModoInvisible(v) end
@@ -18515,7 +18515,7 @@ UIElements.TogInvisible = Tabs.Inicio:Toggle({
 
 Tabs.Inicio:Toggle({
     Title = "Invisible al tocar a alguien",
-    Desc = "Si chocas con otro jugador, te vuelves invisible automáticamente.",
+    Desc = "Si chocas con otro jugador, te pones transparente automáticamente en tu pantalla.",
     Icon = "lucide:user-x",
     Value = false,
     Callback = function(v) invisibleAlTocar = v end
