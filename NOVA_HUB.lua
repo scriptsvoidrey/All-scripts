@@ -18376,6 +18376,85 @@ player.CharacterAdded:Connect(function()
     martilloLimpiarMarca()
 end)
 
+-- ===== MODO INVISIBLE (TRAMPOSO) =====
+modoInvisibleActivo = false
+transparenciasOriginales = setmetatable({}, { __mode = "k" })
+
+local function aplicarModoInvisible(char)
+    if not modoInvisibleActivo or not char then return end
+    for _, obj in ipairs(char:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            if transparenciasOriginales[obj] == nil then
+                transparenciasOriginales[obj] = obj.Transparency
+            end
+            obj.Transparency = 0.85
+        elseif obj:IsA("Decal") or obj:IsA("Texture") then
+            if transparenciasOriginales[obj] == nil then
+                transparenciasOriginales[obj] = obj.Transparency
+            end
+            obj.Transparency = 1
+        end
+    end
+end
+
+local function quitarModoInvisible(char)
+    if char then
+        for _, obj in ipairs(char:GetDescendants()) do
+            local original = transparenciasOriginales[obj]
+            if original ~= nil then
+                pcall(function() obj.Transparency = original end)
+                transparenciasOriginales[obj] = nil
+            end
+        end
+    end
+    transparenciasOriginales = setmetatable({}, { __mode = "k" })
+end
+
+function setModoInvisible(activado)
+    modoInvisibleActivo = activado and true or false
+    local char = player.Character
+    if modoInvisibleActivo then
+        aplicarModoInvisible(char)
+    else
+        quitarModoInvisible(char)
+    end
+end
+
+invisibleAlTocar = false
+
+local function conectarInvisibilidad(char)
+    if not char then return end
+    char.DescendantAdded:Connect(function()
+        if modoInvisibleActivo then
+            task.defer(function() aplicarModoInvisible(char) end)
+        end
+    end)
+    char.Touched:Connect(function(hit)
+        if not invisibleAlTocar or modoInvisibleActivo then return end
+        local otroChar = hit and hit.Parent
+        local otroHum = otroChar and otroChar:FindFirstChildOfClass("Humanoid")
+        if not otroHum then return end
+        local otroJugador = Players:GetPlayerFromCharacter(otroChar)
+        if otroJugador and otroJugador ~= player then
+            setModoInvisible(true)
+            if UIElements and UIElements.TogInvisible then
+                pcall(function() UIElements.TogInvisible:Set(true) end)
+            end
+        end
+    end)
+end
+
+conectarInvisibilidad(player.Character)
+
+player.CharacterAdded:Connect(function(char)
+    transparenciasOriginales = setmetatable({}, { __mode = "k" })
+    conectarInvisibilidad(char)
+    if modoInvisibleActivo then
+        task.wait(0.5)
+        aplicarModoInvisible(char)
+    end
+end)
+
 Tabs.Inicio:Section({ Title = "Personalización", Icon = "lucide:palette" })
 
 UIElements.TogRainbow = Tabs.Inicio:Toggle({
@@ -18422,6 +18501,34 @@ Tabs.Inicio:Paragraph({
     Desc = gameNameStr .. "\nPlace ID: " .. game.PlaceId,
     Image = "rbxthumb://type=GameIcon&id=" .. game.GameId .. "&w=150&h=150",
     ImageSize = 48
+})
+
+Tabs.Inicio:Section({ Title = "Tramposo", Icon = "lucide:ghost" })
+
+UIElements.TogInvisible = Tabs.Inicio:Toggle({
+    Title = "Modo Invisible",
+    Desc = "Al activarlo te vuelves invisible al instante y te ves transparente.",
+    Icon = "lucide:eye-off",
+    Value = false,
+    Callback = function(v) setModoInvisible(v) end
+})
+
+Tabs.Inicio:Toggle({
+    Title = "Invisible al tocar a alguien",
+    Desc = "Si chocas con otro jugador, te vuelves invisible automáticamente.",
+    Icon = "lucide:user-x",
+    Value = false,
+    Callback = function(v) invisibleAlTocar = v end
+})
+
+Tabs.Inicio:Button({
+    Title = "Invisible Rápido",
+    Desc = "Activa el modo invisible con un solo toque.",
+    Icon = "lucide:sparkles",
+    Callback = function()
+        setModoInvisible(true)
+        if UIElements.TogInvisible then pcall(function() UIElements.TogInvisible:Set(true) end) end
+    end
 })
 
 task.wait()
